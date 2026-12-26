@@ -1,0 +1,71 @@
+{
+  "schema_version": "1.0",
+  "generator": {
+    "name": "collab-report",
+    "version": "0.1.0"
+  },
+  "generated_at": "2026-12-26T05:24:57+00:00",
+  "repository": "sample-repo",
+  "range": {
+    "since": null,
+    "until": null,
+    "first_author_date": "2024-01-02",
+    "last_author_date": "2024-02-05"
+  },
+  "options": {
+    "include_merges": false,
+    "excludes": [
+      "package-lock.json",
+      "pnpm-lock.yaml",
+      "yarn.lock",
+      "*.lock",
+      "*.min.js",
+      "*.min.css",
+      "*.map",
+      "dist/*",
+      "build/*",
+      "vendor/*",
+      "node_modules/*"
+    ]
+  },
+  "totals": {
+    "commits": 4,
+    "authors": 2,
+    "insertions": 8,
+    "deletions": 0
+  },
+  "authors": [
+    {
+      "name": "Alice",
+      "aliases": [
+        "Alice"
+      ],
+      "email": "alice@example.com",
+      "commits": 2,
+      "commit_share": 50.0,
+      "insertions": 5,
+      "deletions": 0,
+      "files_changed": 2,
+      "binary_files": 0,
+      "active_days": 2,
+      "first_commit": "2024-01-02",
+      "last_commit": "2024-02-01"
+    },
+    {
+      "name": "Bob",
+      "aliases": [
+        "Bob"
+      ],
+      "email": "bob@example.com",
+      "commits": 2,
+      "commit_share": 50.0,
+      "insertions": 3,
+      "deletions": 0,
+      "files_changed": 3,
+      "binary_files": 1,
+      "active_days": 2,
+      "first_commit": "2024-01-10",
+      "last_commit": "2024-02-05"
+    }
+  ]
+}
