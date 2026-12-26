@@ -30,5 +30,10 @@ dependencies = []
 [project.scripts]
 collab-report = "collab_report.cli:main"
 
+[project.urls]
+Homepage = "https://github.com/LGD-Haichao/collab-report"
+Repository = "https://github.com/LGD-Haichao/collab-report"
+Issues = "https://github.com/LGD-Haichao/collab-report/issues"
+
 [tool.setuptools]
 packages = ["collab_report"]

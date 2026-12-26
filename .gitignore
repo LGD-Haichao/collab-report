@@ -11,5 +11,6 @@ dist/
 report.md
 report.html
 report.json
+!REPORT.md
 .DS_Store
 Thumbs.db

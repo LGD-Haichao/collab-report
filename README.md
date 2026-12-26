@@ -4,6 +4,8 @@
 
 > **English:** Collab Report turns a local Git repository into a readable contribution report in Markdown, HTML, or JSON. It has no runtime dependencies and never sends repository data anywhere. Authors are listed alphabetically, and the report states its own limits.
 
+仓库地址：<https://github.com/LGD-Haichao/collab-report>。项目报告见 [REPORT.md](REPORT.md)。
+
 ## 用途
 
 课程项目、比赛和小团队经常要说明成员各自做了什么。`git shortlog -sn` 只有提交数，锁文件、格式化和构建产物很容易把数字弄歪；这个工具把提交、文件、活跃天数和二进制文件分开统计，同时明确作者按字母序排列，不做人员排名。报告里的数字是活动证据，用来和代码评审、任务分配、设计讨论一起看。
