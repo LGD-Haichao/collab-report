@@ -5,33 +5,49 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Contribution Report - sample-repo</title>
 <style>
-:root { color-scheme: light; --ink: #1d2433; --muted: #667085; --line: #e4e7ec; --accent: #2563eb; --bg: #f6f7f9; --card: #ffffff; }
+:root { color-scheme: light; --ink: #1d2433; --muted: #667085; --line: #e4e7ec; --accent: #2563eb; --accent-2: #0ea5e9; --bg: #f6f7f9; --card: #ffffff; --warn: #b45309; }
 * { box-sizing: border-box; }
 body { margin: 0; padding: 32px 16px; background: var(--bg); color: var(--ink); font: 15px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans SC", sans-serif; }
-main { max-width: 1080px; margin: 0 auto; background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 32px; }
-h1 { margin: 0 0 6px; font-size: 28px; letter-spacing: -0.02em; }
+main { max-width: 1180px; margin: 0 auto; }
+h1 { margin: 0 0 6px; font-size: 30px; letter-spacing: -0.02em; }
 .lede { margin: 0 0 24px; color: var(--muted); }
 .caveat { margin: 0 0 24px; padding: 14px 16px; border-left: 4px solid var(--accent); background: #eff6ff; border-radius: 0 8px 8px 0; }
-dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px 24px; margin: 0 0 28px; }
+.panel { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 24px; margin: 0 0 20px; }
+.section-head { margin-bottom: 16px; }
+.section-head h2 { margin: 0; font-size: 19px; }
+.section-head p { margin: 4px 0 0; color: var(--muted); font-size: 13px; }
+dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px 24px; margin: 0 0 24px; }
 dl div { border-top: 1px solid var(--line); padding-top: 10px; }
 dt { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; }
 dd { margin: 3px 0 0; font-weight: 600; overflow-wrap: anywhere; }
-table { width: 100%; border-collapse: collapse; margin: 0 0 28px; font-size: 14px; }
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; margin: 0; font-size: 14px; }
 th { text-align: left; color: var(--muted); font-weight: 600; border-bottom: 2px solid var(--line); padding: 10px 12px; white-space: nowrap; }
-td { border-bottom: 1px solid var(--line); padding: 12px; vertical-align: middle; }
+td { border-bottom: 1px solid var(--line); padding: 11px 12px; vertical-align: middle; }
 th.num, td.num { text-align: right; font-variant-numeric: tabular-nums; }
 td.num { white-space: nowrap; }
 .muted { color: var(--muted); font-size: 12px; }
-.share { display: inline-block; width: 110px; height: 8px; margin-right: 8px; background: #e9edf5; border-radius: 99px; vertical-align: middle; overflow: hidden; }
-.share span { display: block; height: 100%; background: var(--accent); border-radius: 99px; }
-.share-cell { white-space: nowrap; }
 .empty { padding: 24px; border: 1px dashed var(--line); border-radius: 8px; color: var(--muted); }
-h2 { margin: 28px 0 10px; font-size: 18px; }
+.warning { padding: 10px 12px; border-radius: 8px; background: #fff7ed; color: var(--warn); }
 ul { margin: 0; padding-left: 20px; color: #344054; }
 li + li { margin-top: 8px; }
-footer { margin-top: 28px; padding-top: 16px; border-top: 1px solid var(--line); color: var(--muted); font-size: 12px; }
-@media (max-width: 720px) { main { padding: 20px; } table { display: block; overflow-x: auto; } }
-@media print { body { background: #fff; padding: 0; } main { border: 0; padding: 0; } }
+footer { margin: 8px 0 24px; color: var(--muted); font-size: 12px; }
+.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.chart-scroll { overflow-x: auto; margin-bottom: 16px; }
+.monthly-chart { width: 100%; min-width: 520px; height: auto; display: block; }
+.monthly-chart .grid line { stroke: var(--line); stroke-width: 1; }
+.monthly-chart rect { fill: var(--accent); }
+.monthly-chart .bar-value { fill: var(--ink); font-size: 11px; }
+.monthly-chart .axis-label { fill: var(--muted); font-size: 10px; }
+.type-bars { display: grid; gap: 8px; margin-bottom: 18px; }
+.type-row { display: grid; grid-template-columns: 90px 1fr 40px; align-items: center; gap: 10px; }
+.type-label { font-size: 13px; color: #344054; }
+.type-track { height: 10px; background: #e9edf5; border-radius: 99px; overflow: hidden; }
+.type-fill { display: block; height: 100%; background: linear-gradient(90deg, var(--accent), var(--accent-2)); border-radius: 99px; }
+.type-value { text-align: right; font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+@media (max-width: 820px) { .two-col { grid-template-columns: 1fr; } }
+@media (max-width: 720px) { body { padding: 16px 10px; } .panel { padding: 18px; } }
+@media print { body { background: #fff; padding: 0; } .panel { break-inside: avoid; border-color: #ccc; } }
 </style>
 </head>
 <body>
@@ -42,16 +58,56 @@ footer { margin-top: 28px; padding-top: 16px; border-top: 1px solid var(--line);
 <dl><div><dt>Repository</dt><dd>sample-repo</dd></div>
 <div><dt>Requested range</dt><dd>all history</dd></div>
 <div><dt>Author dates in report</dt><dd>2024-01-02 to 2024-02-05</dd></div>
-<div><dt>Generated</dt><dd>2026-12-26 05:24 UTC</dd></div>
+<div><dt>Generated</dt><dd>2026-12-26 08:56 UTC</dd></div>
 <div><dt>Commits analyzed</dt><dd>4</dd></div>
 <div><dt>Authors</dt><dd>2</dd></div>
 <div><dt>Insertions</dt><dd>8</dd></div>
 <div><dt>Deletions</dt><dd>0</dd></div>
-<div><dt>Merge commits</dt><dd>excluded</dd></div></dl>
-<table><thead><tr><th>Author</th><th class="num">Commits</th><th>Share</th><th class="num">Insertions</th><th class="num">Deletions</th><th class="num">Files</th><th class="num">Active days</th><th>First</th><th>Last</th></tr></thead><tbody><tr><td><strong>Alice</strong><br><span class="muted">alice@example.com</span></td><td class="num">2</td><td class="share-cell"><div class="share"><span style="width: 50.0%"></span></div><span class="muted">50.0%</span></td><td class="num">5</td><td class="num">0</td><td class="num">2</td><td class="num">2</td><td>2024-01-02</td><td>2024-02-01</td></tr><tr><td><strong>Bob</strong><br><span class="muted">bob@example.com</span></td><td class="num">2</td><td class="share-cell"><div class="share"><span style="width: 50.0%"></span></div><span class="muted">50.0%</span></td><td class="num">3</td><td class="num">0</td><td class="num">3</td><td class="num">2</td><td>2024-01-10</td><td>2024-02-05</td></tr></tbody></table>
-<h2>Notes</h2>
-<ul><li>Author identity comes from the Git author name and email. One person using several emails appears as several authors.</li><li>Merge commits are excluded by default. Squash merges appear as one commit.</li><li>Lockfiles and build output are excluded by default: package-lock.json, pnpm-lock.yaml, yarn.lock, *.lock, *.min.js, *.min.css, *.map, dist/*, build/*, vendor/*, node_modules/*.</li><li>Binary files count as changed files but add zero line counts.</li><li>This report describes activity. It does not grade people or replace code review, issue assignments, and design discussions.</li></ul>
-<footer>Generated by Collab Report 0.1.0.</footer>
+<div><dt>Merge commits</dt><dd>excluded</dd></div>
+<div><dt>GitHub</dt><dd>1 open PRs / 1 merged / 2 reviews</dd></div></dl>
+<section class="panel">
+  <div class="section-head"><h2>Authors</h2><p>Alphabetical by display name. Share is the share of analyzed commits, not a contribution score.</p></div>
+  <div class="table-wrap"><table><thead><tr><th class="">Author</th><th class="num">Commits</th><th class="num">Share</th><th class="num">Insertions</th><th class="num">Deletions</th><th class="num">Files</th><th class="num">Active days</th><th class="">First</th><th class="">Last</th></tr></thead><tbody><tr><td class="">Alice &lt;alice@example.com&gt;</td><td class="num">2</td><td class="num">50.0%</td><td class="num">5</td><td class="num">0</td><td class="num">2</td><td class="num">2</td><td class="">2024-01-02</td><td class="">2024-02-01</td></tr><tr><td class="">Bob &lt;bob@example.com&gt;</td><td class="num">2</td><td class="num">50.0%</td><td class="num">3</td><td class="num">0</td><td class="num">3</td><td class="num">2</td><td class="">2024-01-10</td><td class="">2024-02-05</td></tr></tbody></table></div>
+</section>
+
+<section class="panel">
+  <div class="section-head"><h2>Activity over time</h2><p>Commits by author-date month.</p></div>
+  <div class="chart-scroll"><svg class="monthly-chart" viewBox="0 0 520 240" role="img" aria-label="Monthly commit activity"><g class="grid"><line x1="40" y1="190" x2="500" y2="190" /><line x1="40" y1="115.0" x2="500" y2="115.0" /><line x1="40" y1="40" x2="500" y2="40" /></g><g><title>2024-01: 2 commits</title><rect x="50" y="40" width="24" height="150" rx="4" /><text class="bar-value" x="62.0" y="34" text-anchor="middle">2</text><text class="axis-label" x="62.0" y="210" text-anchor="middle">2024-01</text></g><g><title>2024-02: 2 commits</title><rect x="92" y="40" width="24" height="150" rx="4" /><text class="bar-value" x="104.0" y="34" text-anchor="middle">2</text><text class="axis-label" x="104.0" y="210" text-anchor="middle">2024-02</text></g></svg></div>
+  <div class="table-wrap"><table><thead><tr><th class="">Month</th><th class="num">Commits</th><th class="num">Authors</th><th class="num">Insertions</th><th class="num">Deletions</th></tr></thead><tbody><tr><td class="">2024-01</td><td class="num">2</td><td class="num">2</td><td class="num">6</td><td class="num">0</td></tr><tr><td class="">2024-02</td><td class="num">2</td><td class="num">2</td><td class="num">2</td><td class="num">0</td></tr></tbody></table></div>
+</section>
+<section class="panel">
+  <div class="section-head"><h2>Commit types</h2><p>Conventional Commit prefixes; unmatched subjects are grouped as other.</p></div>
+  <div class="type-bars"><div class="type-row"><span class="type-label">chore</span><span class="type-track"><span class="type-fill" style="width:100.0%"></span></span><span class="type-value">1</span></div><div class="type-row"><span class="type-label">docs</span><span class="type-track"><span class="type-fill" style="width:100.0%"></span></span><span class="type-value">1</span></div><div class="type-row"><span class="type-label">feat</span><span class="type-track"><span class="type-fill" style="width:100.0%"></span></span><span class="type-value">1</span></div><div class="type-row"><span class="type-label">fix</span><span class="type-track"><span class="type-fill" style="width:100.0%"></span></span><span class="type-value">1</span></div></div>
+  <div class="table-wrap"><table><thead><tr><th class="">Type</th><th class="num">Commits</th><th class="num">Insertions</th><th class="num">Deletions</th></tr></thead><tbody><tr><td class="">chore</td><td class="num">1</td><td class="num">0</td><td class="num">0</td></tr><tr><td class="">docs</td><td class="num">1</td><td class="num">2</td><td class="num">0</td></tr><tr><td class="">feat</td><td class="num">1</td><td class="num">3</td><td class="num">0</td></tr><tr><td class="">fix</td><td class="num">1</td><td class="num">3</td><td class="num">0</td></tr></tbody></table></div>
+</section>
+<section class="panel">
+  <div class="section-head"><h2>Directories</h2><p>Top-level directory activity. Root files are grouped separately.</p></div>
+  <div class="table-wrap"><table><thead><tr><th class="">Directory</th><th class="num">Commits</th><th class="num">Authors</th><th class="num">Insertions</th><th class="num">Deletions</th></tr></thead><tbody><tr><td class="">src</td><td class="num">3</td><td class="num">2</td><td class="num">7</td><td class="num">0</td></tr><tr><td class="">(root)</td><td class="num">2</td><td class="num">1</td><td class="num">1</td><td class="num">0</td></tr></tbody></table></div>
+</section>
+<div class="two-col">
+  <section class="panel">
+    <div class="section-head"><h2>File hotspots</h2><p>Files changed most often. Frequency is not a defect score.</p></div>
+    <div class="table-wrap"><table><thead><tr><th class="">File</th><th class="num">Commits</th><th class="num">Authors</th><th class="num">Insertions</th><th class="num">Deletions</th><th class="">Last touched</th></tr></thead><tbody><tr><td class="">src/app.py</td><td class="num">2</td><td class="num">2</td><td class="num">5</td><td class="num">0</td><td class="">2024-01-10</td></tr><tr><td class="">src/util.py</td><td class="num">1</td><td class="num">1</td><td class="num">2</td><td class="num">0</td><td class="">2024-02-01</td></tr><tr><td class="">README.md</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="">2024-01-10</td></tr><tr><td class="">logo.png</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">0</td><td class="">2024-02-05</td></tr></tbody></table></div>
+  </section>
+  <section class="panel">
+    <div class="section-head"><h2>Co-change pairs</h2><p>Files frequently touched in the same commit.</p></div>
+    <div class="table-wrap"><table><thead><tr><th class="">File A</th><th class="">File B</th><th class="num">Commits together</th></tr></thead><tbody><tr><td class="">README.md</td><td class="">src/app.py</td><td class="num">1</td></tr></tbody></table></div>
+  </section>
+</div>
+
+
+<section class="panel">
+  <div class="section-head"><h2>GitHub collaboration</h2><p>example/sample-repo · public REST API data</p></div>
+  <p class="muted">Open PRs: 1 · Merged PRs: 1 · Closed PRs: 0 · Reviews: 2 · Issues opened: 1</p>
+  <p class="warning">Synthetic example data; no GitHub request was made.</p>
+  <div class="table-wrap"><table><thead><tr><th class="">User</th><th class="num">PRs opened</th><th class="num">PRs merged</th><th class="num">Reviews</th><th class="num">Approvals</th><th class="num">Changes requested</th><th class="num">Issues opened</th></tr></thead><tbody><tr><td class="">alice</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">0</td></tr><tr><td class="">bob</td><td class="num">1</td><td class="num">0</td><td class="num">1</td><td class="num">0</td><td class="num">0</td><td class="num">1</td></tr></tbody></table></div>
+</section>
+
+<section class="panel">
+  <h2>Notes</h2>
+  <ul><li>Author identity comes from the Git author name and email. Configured aliases can merge several emails; unconfigured identities remain separate.</li><li>Merge commits are excluded by default. Squash merges appear as one commit.</li><li>Excluded path patterns: package-lock.json, pnpm-lock.yaml, yarn.lock, *.lock, *.min.js, *.min.css, *.map, dist/*, build/*, vendor/*, node_modules/*.</li><li>Binary files count as changed files but add zero line counts.</li><li>Directory, commit-type, hotspot, and co-change statistics describe activity. They do not measure code quality or ownership.</li><li>This report describes activity. It does not grade people or replace code review, issue assignments, and design discussions.</li><li>GitHub PR and issue creation dates are filtered to the requested range. PR status is the current state, not an event log. Reviews include all reviews on selected PRs and are not filtered by review date. These counts are not directly comparable to commit counts.</li></ul>
+</section>
+<footer>Generated by Collab Report 0.2.0.</footer>
 </main>
 </body>
 </html>

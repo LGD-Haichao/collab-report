@@ -1,10 +1,10 @@
 {
-  "schema_version": "1.0",
+  "schema_version": "2.0",
   "generator": {
     "name": "collab-report",
-    "version": "0.1.0"
+    "version": "0.2.0"
   },
-  "generated_at": "2026-12-26T05:24:57+00:00",
+  "generated_at": "2026-12-26T08:56:56+00:00",
   "repository": "sample-repo",
   "range": {
     "since": null,
@@ -67,5 +67,162 @@
       "first_commit": "2024-01-10",
       "last_commit": "2024-02-05"
     }
-  ]
+  ],
+  "analytics": {
+    "warnings": [],
+    "directories": [
+      {
+        "path": "src",
+        "commits": 3,
+        "authors": [
+          "alice@example.com",
+          "bob@example.com"
+        ],
+        "insertions": 7,
+        "deletions": 0
+      },
+      {
+        "path": "(root)",
+        "commits": 2,
+        "authors": [
+          "bob@example.com"
+        ],
+        "insertions": 1,
+        "deletions": 0
+      }
+    ],
+    "commit_types": [
+      {
+        "type": "chore",
+        "commits": 1,
+        "insertions": 0,
+        "deletions": 0
+      },
+      {
+        "type": "docs",
+        "commits": 1,
+        "insertions": 2,
+        "deletions": 0
+      },
+      {
+        "type": "feat",
+        "commits": 1,
+        "insertions": 3,
+        "deletions": 0
+      },
+      {
+        "type": "fix",
+        "commits": 1,
+        "insertions": 3,
+        "deletions": 0
+      }
+    ],
+    "monthly": [
+      {
+        "month": "2024-01",
+        "commits": 2,
+        "authors": [
+          "alice@example.com",
+          "bob@example.com"
+        ],
+        "insertions": 6,
+        "deletions": 0
+      },
+      {
+        "month": "2024-02",
+        "commits": 2,
+        "authors": [
+          "alice@example.com",
+          "bob@example.com"
+        ],
+        "insertions": 2,
+        "deletions": 0
+      }
+    ],
+    "hotspots": [
+      {
+        "path": "src/app.py",
+        "commits": 2,
+        "authors": [
+          "alice@example.com",
+          "bob@example.com"
+        ],
+        "insertions": 5,
+        "deletions": 0,
+        "last_touched": "2024-01-10"
+      },
+      {
+        "path": "src/util.py",
+        "commits": 1,
+        "authors": [
+          "alice@example.com"
+        ],
+        "insertions": 2,
+        "deletions": 0,
+        "last_touched": "2024-02-01"
+      },
+      {
+        "path": "README.md",
+        "commits": 1,
+        "authors": [
+          "bob@example.com"
+        ],
+        "insertions": 1,
+        "deletions": 0,
+        "last_touched": "2024-01-10"
+      },
+      {
+        "path": "logo.png",
+        "commits": 1,
+        "authors": [
+          "bob@example.com"
+        ],
+        "insertions": 0,
+        "deletions": 0,
+        "last_touched": "2024-02-05"
+      }
+    ],
+    "co_changes": [
+      {
+        "file_a": "README.md",
+        "file_b": "src/app.py",
+        "commits": 1
+      }
+    ]
+  },
+  "github": {
+    "repository": "example/sample-repo",
+    "fetched_at": "2024-02-06T00:00:00+00:00",
+    "totals": {
+      "open_pull_requests": 1,
+      "merged_pull_requests": 1,
+      "closed_pull_requests": 0,
+      "reviews_submitted": 2,
+      "issues_opened": 1
+    },
+    "users": [
+      {
+        "login": "alice",
+        "pull_requests_opened": 1,
+        "pull_requests_merged": 1,
+        "reviews_submitted": 1,
+        "approvals": 1,
+        "changes_requested": 0,
+        "issues_opened": 0
+      },
+      {
+        "login": "bob",
+        "pull_requests_opened": 1,
+        "pull_requests_merged": 0,
+        "reviews_submitted": 1,
+        "approvals": 0,
+        "changes_requested": 0,
+        "issues_opened": 1
+      }
+    ],
+    "warnings": [
+      "Synthetic example data; no GitHub request was made."
+    ]
+  },
+  "github_error": null
 }

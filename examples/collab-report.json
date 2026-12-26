@@ -1,0 +1,18 @@
+{
+  "excludes": [
+    "generated/*"
+  ],
+  "include_merges": false,
+  "authors": [
+    {
+      "name": "Alice",
+      "emails": [
+        "alice@example.com",
+        "alice@work.example.com"
+      ]
+    }
+  ],
+  "github_repo": null,
+  "github_token_env": "GITHUB_TOKEN",
+  "max_pulls": 50
+}

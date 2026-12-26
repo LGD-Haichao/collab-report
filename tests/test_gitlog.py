@@ -1,9 +1,11 @@
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
-from collab_report.gitlog import ReportError, build_report, read_commits
-from tests.git_fixture import empty_repo, merge_repo, sample_repo
+from collab_report.analytics import analyze_commits
+from collab_report.gitlog import Commit, ReportError, build_report, read_commits
+from tests.git_fixture import GitRepo, empty_repo, merge_repo, sample_repo
 
 
 class GitLogTests(unittest.TestCase):
@@ -105,3 +107,100 @@ class GitLogTests(unittest.TestCase):
             missing = Path(tmp) / "does-not-exist"
             with self.assertRaises(ReportError):
                 build_report(missing)
+
+    def test_author_resolver_merges_identities(self):
+        with sample_repo() as repo:
+            report = build_report(
+                repo.path,
+                author_resolver=lambda name, email: ("Team Member", "team@example.com"),
+            )
+
+        self.assertEqual(len(report.authors), 1)
+        self.assertEqual(report.authors[0].display_name, "Team Member")
+        self.assertEqual(report.authors[0].email, "team@example.com")
+        self.assertEqual(report.authors[0].commits, 4)
+        self.assertEqual(
+            {commit.author_email for commit in report.commits}, {"team@example.com"}
+        )
+
+    def test_per_file_changes_are_recorded(self):
+        with sample_repo() as repo:
+            commits = read_commits(repo.path)
+
+        app_changes = {
+            commit.file_changes["src/app.py"].insertions
+            for commit in commits
+            if "src/app.py" in commit.file_changes
+        }
+        self.assertEqual(app_changes, {2, 3})
+        binary = next(commit for commit in commits if "logo.png" in commit.files)
+        self.assertTrue(binary.file_changes["logo.png"].binary)
+
+    def test_case_variant_names_without_email_share_analytics_identity(self):
+        commits = [
+            Commit("1", "Alice", "", "2024-01-01", "feat: first"),
+            Commit("2", "Alice", "", "2024-01-02", "fix: second"),
+            Commit("3", "alice", "", "2024-01-03", "docs: third"),
+        ]
+        with patch("collab_report.gitlog.read_commits", return_value=commits):
+            report = build_report(Path("."))
+
+        self.assertEqual(len(report.authors), 1)
+        self.assertEqual(report.authors[0].display_name, "Alice")
+        analytics = analyze_commits(report.commits)
+        self.assertEqual(len(analytics.monthly[0].authors), 1)
+
+    def test_unmatched_resolver_identity_keeps_most_frequent_name(self):
+        commits = [
+            Commit("1", "Rare", "same@example.com", "2024-01-03", "docs: third"),
+            Commit("2", "Frequent", "same@example.com", "2024-01-02", "fix: second"),
+            Commit("3", "Frequent", "same@example.com", "2024-01-01", "feat: first"),
+        ]
+        with patch("collab_report.gitlog.read_commits", return_value=commits):
+            report = build_report(
+                Path("."),
+                author_resolver=lambda name, email: (name, email),
+            )
+
+        self.assertEqual(report.authors[0].display_name, "Frequent")
+
+    def test_renames_use_new_path_without_fake_churn(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = GitRepo(Path(tmp) / "repo")
+            repo.commit(
+                "Alice",
+                "alice@example.com",
+                "2024-01-01",
+                "feat: add old file",
+                {"old.txt": "one\n"},
+            )
+            repo._run("mv", "old.txt", "new.txt")
+            repo.commit(
+                "Alice",
+                "alice@example.com",
+                "2024-01-02",
+                "refactor: rename file",
+                {},
+            )
+            commits = read_commits(repo.path)
+
+        self.assertEqual(commits[0].files, ["new.txt"])
+        self.assertEqual(commits[0].insertions, 0)
+        self.assertEqual(commits[0].deletions, 0)
+
+    def test_control_character_in_subject_does_not_split_record(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = GitRepo(Path(tmp) / "repo")
+            subject = "feat: keep \x1e subject intact"
+            repo.commit(
+                "Alice",
+                "alice@example.com",
+                "2024-01-01",
+                subject,
+                {"src/app.py": "one\n"},
+            )
+            commits = read_commits(repo.path)
+
+        self.assertEqual(len(commits), 1)
+        self.assertEqual(commits[0].subject, subject)
+        self.assertEqual(commits[0].files, ["src/app.py"])

@@ -4,43 +4,59 @@
 | --- | --- |
 | 仓库地址 | https://github.com/LGD-Haichao/collab-report |
 | 作者 | LGD-Haichao（GitHub） |
-| 开发规模 | 1 人，约 3 小时 |
+| 当前版本 | 0.2.0 |
+| 开发规模 | 1 人；0.1.0 初版约 3 小时，0.2.0 为增强版 |
 | 报告日期 | 2026-12-26 |
 | 许可证 | MIT |
-| 技术栈 | Python 3.9+、Git、GitHub Actions |
+| 技术栈 | Python 3.9+、Git、GitHub REST API、GitHub Actions |
 
 ## 项目概述
 
-Collab Report 是一个读取本地 Git 历史的命令行工具，输出 Markdown、HTML 或 JSON 格式的团队贡献报告。它面向课程项目、比赛和小团队，统计每位作者的提交数、提交占比、增删行数、改动文件数、活跃天数和首末提交日期；报告开头明确说明这些数字不代表贡献，作者按显示名字母序排列，不做人员排名。
+Collab Report 是一个团队协作分析工具，读取本地 Git 历史，并可选择读取公开 GitHub 仓库的 Pull Request、评审和 Issue，生成 Markdown、HTML、JSON 或 CSV 报告。它面向课程项目、比赛和小团队，帮助成员核对分工与协作过程。
 
-项目是 0.1.0 版本，1 个人约 3 小时完成，运行时零外部依赖，安装后入口为 `collab-report`。选择这个题目是因为课程项目和小团队经常要说明分工，而 `git shortlog -sn` 只有提交数，锁文件、格式化和构建产物很容易把数字弄歪。
+0.1.0 只统计作者提交、增删行、文件数和活跃天数。0.2.0 增加了逐文件行数、作者别名、月度趋势、Conventional Commit 类型、顶层目录、文件热点、共改文件对、GitHub 协作数据、图表化 HTML 和邮箱脱敏。工具仍然保持运行时零第三方依赖，不判断贡献质量，也不根据指标给人员排名。
 
-## 需求与功能
+## 功能与实现
 
-工具只读本地 Git 历史，不联网，不需要访问令牌。它不判断贡献质量，也不做人员排名；它把 Git 历史整理成可核对的证据，供代码评审、任务分配和设计讨论参考。
+本地分析层用 `git log --numstat` 读取提交和每个文件的行数，按记录分隔符和字段分隔符解析，避免提交说明或空格破坏格式。`FileChange` 保存每个文件的插入、删除和二进制标记，目录与文件热点直接汇总逐文件结果，因此一次提交的总行数不会在多个目录间重复计算。合并提交默认排除，锁文件和构建产物默认排除，二进制文件计入文件活动但不计行数。
 
-工具按作者统计提交数、提交占比、插入/删除行数、改动文件数、二进制文件数、活跃天数和首末提交日期。锁文件、压缩后的 JS/CSS、source map、`dist/`、`build/`、`vendor/` 和 `node_modules/` 默认排除，合并提交也默认排除，可用 `--include-merges` 打开。
+分析层按作者邮箱聚合作者，配置文件可以把同一人的多个邮箱映射到统一显示名和规范邮箱。月度统计按 author date 分桶，提交类型支持 `feat`、`fix`、`docs`、`style`、`refactor`、`perf`、`test`、`build`、`ci`、`chore`、`revert`，支持 scope 和 breaking marker；无法识别的提交归入 `other`。目录取顶层路径，根目录文件归入 `(root)`。文件热点按提交数、churn 和路径排序，共改文件对按共同提交数排序。
 
-输出支持 Markdown、HTML 和 JSON，HTML 使用内联 CSS，不依赖外部资源；命令行接受 `--since`、`--until`、`--exclude`、`--no-default-excludes` 和 `--output`。作者按显示名字母序排列，报告带“Read this first”提示和限制说明；JSON 带 `schema_version`，当前为 `1.0`。
+GitHub 层使用标准库 `urllib` 调用公开 REST API，分页读取 PR 和 Issue，过滤掉 Issue 列表中的 PR 对象，再为选中 PR 读取评审。它统计 PR 打开与合并、评审、批准、请求修改和 Issue 打开数量，按 GitHub 登录名聚合作户。令牌从环境变量读取，HTTP 错误、限流、网络错误和结果截断都会转成明确提示；`--strict-github` 可在 CI 中阻止提交部分报告。
 
-## 技术方案
+渲染层提供四种输出。Markdown 包含完整表格和口径说明；HTML 使用内联 CSS 与 SVG，提供月度柱状图、提交类型条形图和响应式表格；JSON 使用 `schema_version: 2.0`，包含本地分析、GitHub 数据和警告；CSV 用 `section` 区分作者、目录、提交类型、月份、文件、共改文件和 GitHub 用户。所有动态文本经过转义，作者按字母序排列，报告开头和结尾都说明指标限制。
 
-实现只使用 Python 标准库。[gitlog.py](collab_report/gitlog.py) 调用 `git log --numstat`，按 `\x1e` 和 `\x1f` 分隔提交记录，解析作者、日期、提交说明和文件增删行；按小写邮箱聚合作者，用 `dataclasses` 保存提交和作者统计，`fnmatch` 做路径排除。[render.py](collab_report/render.py) 负责 Markdown、HTML 和 JSON 渲染，所有动态文本经过 HTML 转义。[cli.py](collab_report/cli.py) 提供命令行参数和错误处理。
-
-作者身份来自 Git 的 author name 和 email；同一个人使用多个邮箱会显示成多个作者。合并提交默认不统计，压缩合并算一个提交。二进制文件计入改动文件数，行数计 0。合并请求、评审记录和 Issue 关联需要平台 API，不在 0.1.0 范围内。
+| 模块 | 职责 |
+| --- | --- |
+| `gitlog.py` | 读取 Git 提交、逐文件 numstat、作者聚合与别名规范化 |
+| `analytics.py` | 目录、提交类型、月度趋势、文件热点和共改分析 |
+| `config.py` | JSON 配置校验、作者别名、GitHub 默认值和令牌环境变量 |
+| `github.py` | GitHub PR、评审、Issue 分页读取与聚合 |
+| `render.py` | Markdown、HTML、JSON、CSV 输出 |
+| `cli.py` | 参数解析、配置发现、流程编排和退出码 |
 
 ## 验证结果
 
-18 个单元测试覆盖提交解析、日期过滤、默认排除、合并提交、空仓库、按邮箱聚合、Markdown/HTML/JSON 输出和 CLI 错误路径，在 Python 3.11 与 3.12 上通过。在 Python 3.11 上构建 wheel，安装后 `collab-report --version` 输出 `0.1.0`。示例报告由 [make_demo.py](examples/make_demo.py) 从合成仓库生成。仓库在 GitHub，保留了初始实现提交和文档/报告更新提交；GitHub Actions 配置为在 Python 3.9–3.12 上运行同一套测试。
+自动化测试共 97 个，覆盖 Git 解析、逐文件行数、重命名、控制字符、UTC 日界、日期过滤、默认排除、合并提交、空仓库、作者别名、目录与提交类型、月度趋势、文件热点、共改文件、四种输出、邮箱脱敏、CSV 公式注入防护、GitHub 分页与限流、已删除账号和 PENDING 评审，以及 CLI 成功和错误路径。测试在 Python 3.12 上全部通过，全部源码通过 Python 3.9 语法检查。
+
+真实 GitHub API 冒烟测试已访问 `LGD-Haichao/collab-report`，成功读取 PR、评审和 Issue 接口；仓库当前没有这些记录，因此返回 0，未出现限流或截断警告。聚合逻辑由使用 FakeClient 的单元测试验证，测试数据包含 PR、评审、Issue、日期边界和分页截断。
+
+在 Python 3.11 上构建并安装了 wheel，模块入口和 `collab-report.exe` 均输出 `0.2.0`，安装后的包可以生成含 6 个分析分区的 JSON 报告。
+
+示例报告由 `examples/make_demo.py` 从合成仓库生成，包含四种格式。示例故意加入锁文件、二进制文件和多种提交类型，GitHub 数据也是合成数据，脚本不会发起网络请求。README、配置模板、MIT 许可证和 GitHub Actions 均已更新，CI 配置为在 Python 3.9–3.12 上运行同一套测试。
 
 ## 限制与后续
 
-0.1.0 只看本地 Git 历史，不读取 GitHub/GitLab 的合并请求、评审和 Issue；不合并同一人的多个邮箱，也不解析 `Co-authored-by`；结对编程、代码评审、需求拆分和设计讨论不在提交历史里；格式化、生成代码和 AI 生成的改动会让行数失真，默认排除只能减轻问题；工具没有 Web UI、按目录统计和作者别名配置。下一步优先补 GitHub/GitLab API 和作者别名，再考虑按目录统计、CSV 导出、中文报告和 Web 预览。
+工具只读本地 Git 和公开 GitHub REST API，不支持私有仓库、GraphQL、检查套件、讨论区或 GitLab。PR 默认最多扫描 50 个，每个列表最多 5 页；达到上限会写警告。评审按“每位评审人在每个 PR 的每种状态最多计一次”去重，因此同一人多次 `COMMENTED` 只算一条。
+
+作者别名需要人工配置，工具不会自动判断两个身份是否属于同一个人，也不解析 `Co-authored-by`。结对编程、需求拆分、设计讨论和代码评审质量不在提交历史里。格式化、生成代码和 AI 生成的改动会让行数失真，文件热点只表示修改频率，不表示缺陷数量。
+
+0.2.0 没有 Web UI、跨仓库对比、代码归属分析和 PyPI 发布。下一版优先补 GitLab 集成和跨周期对比，再考虑 Web UI、代码归属与发布到 PyPI。
 
 ## 开发过程
 
-开发先确定小切口：做一个零依赖、可本地运行的 Git 贡献报告工具，避免做通用商城或管理系统。接着实现解析层，用 `git log --numstat` 读取提交和文件行数，默认排除锁文件与构建产物；然后实现渲染层，输出 Markdown 表格、带内联 CSS 的 HTML 和稳定的 JSON schema；再补 CLI 的仓库路径、日期过滤、输出格式、排除规则和错误码。最后用临时 Git 仓库构造多作者、锁文件、二进制文件和合并提交，跑通 18 个用例，并补 README、示例、MIT 许可证和 GitHub Actions。
+初版先实现零依赖的 Git 解析、三种输出和 18 个测试，完成 GitHub 发布。增强版先扩展数据模型，保存逐文件 numstat 并支持作者别名规范化；随后并行实现 GitHub 集成、仓库分析、配置和别名三个模块，最后统一接入 CLI、四种渲染格式、示例和文档。开发过程中用真实 Git 仓库验证行数守恒，用 FakeClient 验证 GitHub 聚合，用真实 API 验证连通性，并在 Python 3.9 语法层检查兼容性。
 
 ## 结论
 
-0.1.0 是一个可用的最小版本：一条命令就能把仓库历史变成可读的贡献报告，同时把“数字不代表贡献”写进报告本身。下一步优先补平台 API 和作者别名，这两项最能提高在真实团队里的可用性。
+0.2.0 把初版的“提交统计”扩展成“本地开发活动 + 远程协作 + 仓库结构”的完整报告。它的价值不在于给出一个综合分数，而在于把可核对的数据、统计口径和限制放在同一份报告里，帮助团队回看真实协作过程。
