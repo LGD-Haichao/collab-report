@@ -46,7 +46,9 @@ class GitRepo:
         else:
             target.write_text(content, encoding="utf-8")
 
-    def _commit_env(self, name: str, email: str, date: str) -> dict[str, str]:
+    def _commit_env(
+        self, name: str, email: str, date: str, time: str = "12:00:00"
+    ) -> dict[str, str]:
         env = os.environ.copy()
         env.update(
             {
@@ -54,8 +56,8 @@ class GitRepo:
                 "GIT_AUTHOR_EMAIL": email,
                 "GIT_COMMITTER_NAME": name,
                 "GIT_COMMITTER_EMAIL": email,
-                "GIT_AUTHOR_DATE": f"{date}T12:00:00+0000",
-                "GIT_COMMITTER_DATE": f"{date}T12:00:00+0000",
+                "GIT_AUTHOR_DATE": f"{date}T{time}+0000",
+                "GIT_COMMITTER_DATE": f"{date}T{time}+0000",
             }
         )
         return env
@@ -67,11 +69,18 @@ class GitRepo:
         date: str,
         message: str,
         files: Mapping[str, FileContent],
+        time: str = "12:00:00",
     ) -> None:
         for path, content in files.items():
             self.write(path, content)
         self._run("add", "-A")
-        self._run("commit", "-q", "-m", message, env=self._commit_env(name, email, date))
+        self._run(
+            "commit",
+            "-q",
+            "-m",
+            message,
+            env=self._commit_env(name, email, date, time),
+        )
 
     def merge(
         self,
@@ -105,7 +114,7 @@ def sample_repo() -> Iterator[GitRepo]:
             "Alice",
             "alice@example.com",
             "2024-01-02",
-            "Add app and lockfile",
+            "feat: add app and lockfile",
             {
                 "src/app.py": "line1\nline2\nline3\n",
                 "package-lock.json": "lock1\nlock2\n",
@@ -115,7 +124,7 @@ def sample_repo() -> Iterator[GitRepo]:
             "Bob",
             "bob@example.com",
             "2024-01-10",
-            "Update app",
+            "fix: update app",
             {
                 "src/app.py": "line1\nline2\nline3\nline4\nline5\n",
                 "README.md": "hello\n",
@@ -125,14 +134,14 @@ def sample_repo() -> Iterator[GitRepo]:
             "Alice",
             "alice@example.com",
             "2024-02-01",
-            "Add util",
+            "docs: add util",
             {"src/util.py": "util1\nutil2\n"},
         )
         repo.commit(
             "Bob",
             "bob@example.com",
             "2024-02-05",
-            "Add logo",
+            "chore: add logo",
             {"logo.png": b"\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR"},
         )
         yield repo
